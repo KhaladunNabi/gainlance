@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${category.name} Reviews`;
   const description =
     category.description ||
-    `In-depth ${category.name.toLowerCase()} reviews and buying guides.`;
+    `Our latest ${category.name.toLowerCase()} reviews with specs, pros and cons, and real buyer feedback.`;
   const url = `${SITE_CONFIG.url}/category/${category.slug}`;
 
   return {

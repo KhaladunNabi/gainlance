@@ -16,14 +16,14 @@ const POSTS_PER_PAGE = 12;
 export const metadata: Metadata = {
   title: 'All Product Reviews',
   description:
-    'Browse all our in-depth product reviews. From headphones to drones, we test every product hands-on before publishing our verdict.',
+    'Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.',
   alternates: {
     canonical: '/blog',
   },
   openGraph: {
     title: `All Product Reviews | ${SITE_CONFIG.name}`,
     description:
-      'Browse all our in-depth product reviews. From headphones to drones, we test every product hands-on before publishing our verdict.',
+      'Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.',
     url: `${SITE_CONFIG.url}/blog`,
   },
 };

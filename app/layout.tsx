@@ -1,10 +1,10 @@
+//layout.tsx
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { SITE_CONFIG } from '@/lib/site';
 import { getCategories, getPosts, getPostCountByCategory } from '@/lib/data';
 import { Header } from '@/components/site/Header';
-// import { CategoryNav } from '@/components/site/CategoryNav';
 import { Footer } from '@/components/site/Footer';
 
 // all pages are dynamic because of the search functionality, but we can still cache the layout for performance
@@ -98,7 +98,6 @@ export default async function RootLayout({
           posts={allPosts}
           postCountByCategory={postCountByCategory}
         />
-        {/* <CategoryNav categories={categories} /> */}
         {children}
         <Footer categories={categories} />
       </body>

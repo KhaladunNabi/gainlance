@@ -6,9 +6,9 @@ import { SITE_CONFIG } from '@/lib/site';
 import { ShieldCheck, Microscope, Users, Heart } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'About Us',
+  title: 'About Gainlance',
   description:
-    'Learn about Gainlance — our testing methodology, our team, and our commitment to honest, independent product reviews.',
+    'Who we are and how GainLance tests, compares and rates home office gear so you can buy with confidence.',
   alternates: {
     canonical: '/about',
   },
