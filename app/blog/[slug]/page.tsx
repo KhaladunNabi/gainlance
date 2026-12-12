@@ -86,7 +86,7 @@ function RecommendedItem({ post }: { post: any }) {
           alt={post.featured_image_alt || post.title}
           fill
           sizes="80px"
-          className="object-cover"
+          className="object-cover group-hover:scale-105 transition-transform"
         />
       </div>
       <div className="min-w-0 flex-1">
@@ -216,7 +216,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     alt={post.featured_image_alt || post.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 800px"
-                    className="object-contain"
+                    className="object-contain group-hover:scale-105 transition-transform"
                     priority
                   />
                 </div>
