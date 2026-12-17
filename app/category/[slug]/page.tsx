@@ -15,7 +15,9 @@ import { SITE_CONFIG } from '@/lib/site';
 import { TrackRecentCategory } from '@/components/site/TrackRecentCategory';
 import NewsletterSection from '@/components/site/NewsLetter';
 
-export const dynamic = 'force-dynamic';
+// Note: `force-dynamic` removed. This page reads `searchParams` (filters), so Next.js
+// already renders it dynamically. To get real caching later, move the filtering
+// to the client (BlogFilters) and keep this page static.
 export const revalidate = 3600;
 
 interface PageProps {
@@ -25,6 +27,18 @@ interface PageProps {
     minPrice?: string;
     maxPrice?: string;
   }>;
+}
+
+/** "Best Home Office Chairs" -> as is. "Monitors" -> "Monitors Reviews". */
+function getPageTitle(name: string) {
+  return /^best\b/i.test(name.trim()) ? name : `${name} Reviews`;
+}
+
+/** Parses a query value to a finite number, otherwise null. */
+function parseNum(value?: string): number | null {
+  if (!value) return null;
+  const n = parseFloat(value);
+  return Number.isFinite(n) ? n : null;
 }
 
 export async function generateStaticParams() {
@@ -37,11 +51,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const category = await getCategoryBySlug(slug);
   if (!category) return {};
 
-  const title = `${category.name} Reviews`;
+  const posts = await getPostsByCategory(category.id);
+
+  const title = getPageTitle(category.name);
   const description =
     category.description ||
     `Our latest ${category.name.toLowerCase()} reviews with specs, pros and cons, and real buyer feedback.`;
   const url = `${SITE_CONFIG.url}/category/${category.slug}`;
+  const ogImage = `${SITE_CONFIG.url}/og-image.png`;
 
   return {
     title,
@@ -49,15 +66,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: `/category/${category.slug}`,
     },
+    // Keep thin (empty) category pages out of the index.
+    robots: posts.length === 0 ? { index: false, follow: true } : undefined,
     openGraph: {
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
       url,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: SITE_CONFIG.name }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
+      images: [ogImage],
     },
   };
 }
@@ -70,11 +91,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   if (!category) notFound();
 
   const allPosts = await getPostsByCategory(category.id);
+  const pageTitle = getPageTitle(category.name);
 
   // ---- Filters ----
-  const minRating = filterParams.minRating ? parseFloat(filterParams.minRating) : null;
-  const minPrice = filterParams.minPrice ? parseFloat(filterParams.minPrice) : null;
-  const maxPrice = filterParams.maxPrice ? parseFloat(filterParams.maxPrice) : null;
+  const minRating = parseNum(filterParams.minRating);
+  const minPrice = parseNum(filterParams.minPrice);
+  const maxPrice = parseNum(filterParams.maxPrice);
 
   const hasFilters = minRating !== null || minPrice !== null || maxPrice !== null;
 
@@ -99,7 +121,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 
   const breadcrumbItems = [
     { name: 'Home', url: SITE_CONFIG.url },
-    { name: 'Categories', url: `${SITE_CONFIG.url}/blog` },
+    { name: 'Reviews', url: `${SITE_CONFIG.url}/blog` },
     { name: category.name, url: `${SITE_CONFIG.url}/category/${category.slug}` },
   ];
 
@@ -123,7 +145,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <h1 className="font-heading text-3xl lg:text-4xl font-bold tracking-tight mb-3">
-                {category.name} Reviews
+                {pageTitle}
               </h1>
               {category.description && (
                 <p className="text-muted-foreground text-lg max-w-2xl">

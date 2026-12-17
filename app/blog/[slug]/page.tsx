@@ -18,7 +18,8 @@ import {
 } from '@/lib/data';
 import { SITE_CONFIG, formatDate } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// ISR: the page is cached and refreshed at most every 60 seconds.
+// (force-dynamic removed: it disabled caching and made revalidate useless.)
 export const revalidate = 60;
 
 interface PageProps {
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: post.published_at,
       modifiedTime: post.updated_at,
       authors: [post.author_name],
-      tags: post.tags,
+      tags: post.tags ?? [],
       images: [
         {
           url: post.featured_image,
@@ -69,7 +70,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       images: [post.featured_image],
     },
-    keywords: post.tags,
+    keywords: post.tags ?? [],
   };
 }
 
@@ -119,13 +120,20 @@ export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
 
-  if (!post) notFound();
+  // A post without a category would crash the page, so treat it as not found.
+  if (!post || !post.category) notFound();
 
   const allRelated = await getRelatedPosts(post, 8);
   // Sidebar gets the first 5, bottom section gets the rest (no duplicates)
   const recommendedPosts = allRelated.slice(0, 5);
   const relatedPosts = allRelated.slice(5, 8);
   const rating = post.rating ?? 0;
+  const tags: string[] = post.tags ?? [];
+
+  // Show "Updated" only when the post was edited on a different day than it was published.
+  const showUpdated =
+    !!post.updated_at &&
+    formatDate(post.updated_at) !== formatDate(post.published_at);
 
   const breadcrumbItems = [
     { name: 'Home', url: SITE_CONFIG.url },
@@ -186,11 +194,16 @@ export default async function BlogPostPage({ params }: PageProps) {
                     )}
                     <div>
                       <p className="text-sm font-semibold">{post.author_name}</p>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
+                      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground mt-0.5">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
                           {formatDate(post.published_at)}
                         </span>
+                        {showUpdated && (
+                          <span className="flex items-center gap-1">
+                            Updated {formatDate(post.updated_at)}
+                          </span>
+                        )}
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {post.reading_time} min read
@@ -206,6 +219,16 @@ export default async function BlogPostPage({ params }: PageProps) {
                     </div>
                   )}
                 </div>
+
+                {/* Short affiliate notice near the top, links to the full disclosure below */}
+                {post.amazon_url && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    As an Amazon Associate we earn from qualifying purchases.{' '}
+                    <a href="#affiliate-disclosure" className="underline translate-x-0.5 hover:translate-x-1 transition-transform scroll-behavior-slow">
+                      Learn more
+                    </a>
+                  </p>
+                )}
               </div>
 
               {/* Featured image */}
@@ -216,7 +239,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     alt={post.featured_image_alt || post.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 800px"
-                    className="object-contain group-hover:scale-105 transition-transform"
+                    className="object-contain"
                     priority
                   />
                 </div>
@@ -230,10 +253,10 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <ProductReview post={post} />
 
                 {/* Tags */}
-                {post.tags.length > 0 && (
+                {tags.length > 0 && (
                   <div className="flex items-center flex-wrap gap-2 mt-10 pt-6 border-t border-border">
                     <Tag className="h-4 w-4 text-muted-foreground" />
-                    {post.tags.map((tag) => (
+                    {tags.map((tag) => (
                       <span
                         key={tag}
                         className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
@@ -244,9 +267,12 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </div>
                 )}
 
-                {/* Affiliate disclosure */}
+                {/* Affiliate disclosure (target of the "Learn more" link above) */}
                 {post.amazon_url && (
-                  <div className="mt-8 rounded-xl bg-secondary/50 border border-border p-4">
+                  <div
+                    id="affiliate-disclosure"
+                    className="mt-8 scroll-mt-24 rounded-xl bg-secondary/50 border border-border p-4"
+                  >
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       <strong className="text-foreground">Affiliate Disclosure:</strong> As an Amazon
                       Associate, we earn from qualifying purchases. Links in this article may be
