@@ -1,22 +1,18 @@
 // app/blog/[slug]/page.tsx
-import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { Clock, Calendar, ArrowLeft, Tag } from 'lucide-react';
-import { Breadcrumbs } from '@/components/site/Breadcrumbs';
-import { ArticleContent } from '@/components/site/ArticleContent';
-import { ProductReview } from '@/components/site/ProductReview';
-import { ShareButton } from '@/components/site/ShareButton';
-import { StarRating } from '@/components/site/StarRating';
-import { BlogCard } from '@/components/site/BlogCard';
-import { ReviewJsonLd, BreadcrumbJsonLd } from '@/components/site/JsonLd';
-import {
-  getPostBySlug,
-  getRelatedPosts,
-  getAllPostSlugs,
-} from '@/lib/data';
-import { SITE_CONFIG, formatDate } from '@/lib/site';
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Clock, Calendar, ArrowLeft, Tag } from "lucide-react";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { ArticleContent } from "@/components/site/ArticleContent";
+import { ProductReview } from "@/components/site/ProductReview";
+import { ShareButton } from "@/components/site/ShareButton";
+import { StarRating } from "@/components/site/StarRating";
+import { BlogCard } from "@/components/site/BlogCard";
+import { ReviewJsonLd, BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { getPostBySlug, getRelatedPosts, getAllPostSlugs } from "@/lib/data";
+import { SITE_CONFIG, formatDate } from "@/lib/site";
 
 // ISR: the page is cached and refreshed at most every 60 seconds.
 // (force-dynamic removed: it disabled caching and made revalidate useless.)
@@ -31,7 +27,9 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
@@ -47,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: `/blog/${post.slug}`,
     },
     openGraph: {
-      type: 'article',
+      type: "article",
       title,
       description,
       url,
@@ -65,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
       images: [post.featured_image],
@@ -136,9 +134,12 @@ export default async function BlogPostPage({ params }: PageProps) {
     formatDate(post.updated_at) !== formatDate(post.published_at);
 
   const breadcrumbItems = [
-    { name: 'Home', url: SITE_CONFIG.url },
-    { name: 'Reviews', url: `${SITE_CONFIG.url}/blog` },
-    { name: post.category.name, url: `${SITE_CONFIG.url}/category/${post.category.slug}` },
+    { name: "Home", url: SITE_CONFIG.url },
+    { name: "Reviews", url: `${SITE_CONFIG.url}/blog` },
+    {
+      name: post.category.name,
+      url: `${SITE_CONFIG.url}/category/${post.category.slug}`,
+    },
     { name: post.title, url: `${SITE_CONFIG.url}/blog/${post.slug}` },
   ];
 
@@ -156,9 +157,12 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div className="pt-8">
                 <Breadcrumbs
                   items={[
-                    { label: 'Home', href: '/' },
-                    { label: 'Reviews', href: '/blog' },
-                    { label: post.category.name, href: `/category/${post.category.slug}` },
+                    { label: "Home", href: "/" },
+                    { label: "Reviews", href: "/blog" },
+                    {
+                      label: post.category.name,
+                      href: `/category/${post.category.slug}`,
+                    },
                     { label: post.title },
                   ]}
                 />
@@ -193,7 +197,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                       />
                     )}
                     <div>
-                      <p className="text-sm font-semibold">{post.author_name}</p>
+                      <p className="text-sm font-semibold">
+                        {post.author_name}
+                      </p>
                       <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground mt-0.5">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
@@ -215,7 +221,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                   {rating > 0 && (
                     <div className="flex items-center gap-2">
                       <StarRating rating={rating} size={18} />
-                      <span className="text-sm font-bold">{rating.toFixed(1)}</span>
+                      <span className="text-sm font-bold">
+                        {rating.toFixed(1)}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -223,8 +231,11 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {/* Short affiliate notice near the top, links to the full disclosure below */}
                 {post.amazon_url && (
                   <p className="mt-3 text-xs text-muted-foreground">
-                    As an Amazon Associate we earn from qualifying purchases.{' '}
-                    <a href="#affiliate-disclosure" className="underline translate-x-0.5 hover:translate-x-1 transition-transform scroll-behavior-slow">
+                    As an Amazon Associate we earn from qualifying purchases.{" "}
+                    <a
+                      href="#affiliate-disclosure"
+                      className="underline translate-x-0.5 hover:translate-x-1 transition-transform scroll-behavior-slow"
+                    >
                       Learn more
                     </a>
                   </p>
@@ -274,10 +285,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                     className="mt-8 scroll-mt-24 rounded-xl bg-secondary/50 border border-border p-4"
                   >
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-foreground">Affiliate Disclosure:</strong> As an Amazon
-                      Associate, we earn from qualifying purchases. Links in this article may be
-                      affiliate links that generate revenue for our site at no additional cost to you.
-                      This does not influence our editorial content or product ratings.
+                      <strong className="text-foreground">
+                        Affiliate Disclosure:
+                      </strong>{" "}
+                      As an Amazon Associate, we earn from qualifying purchases.
+                      Links in this article may be affiliate links that generate
+                      revenue for our site at no additional cost to you. This
+                      does not influence our editorial content or product
+                      ratings.
                     </p>
                   </div>
                 )}

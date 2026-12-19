@@ -1,19 +1,19 @@
 // app/category/[slug]/page.tsx
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { SearchX } from 'lucide-react';
-import { BlogCard } from '@/components/site/BlogCard';
-import { Breadcrumbs } from '@/components/site/Breadcrumbs';
-import { BreadcrumbJsonLd } from '@/components/site/JsonLd';
-import { BlogFilters } from '@/components/site/BlogFilters';
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SearchX } from "lucide-react";
+import { BlogCard } from "@/components/site/BlogCard";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { BreadcrumbJsonLd } from "@/components/site/JsonLd";
+import { BlogFilters } from "@/components/site/BlogFilters";
 import {
   getCategoryBySlug,
   getPostsByCategory,
   getAllCategorySlugs,
-} from '@/lib/data';
-import { SITE_CONFIG } from '@/lib/site';
-import { TrackRecentCategory } from '@/components/site/TrackRecentCategory';
-import NewsletterSection from '@/components/site/NewsLetter';
+} from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/site";
+import { TrackRecentCategory } from "@/components/site/TrackRecentCategory";
+import NewsletterSection from "@/components/site/NewsLetter";
 
 // Note: `force-dynamic` removed. This page reads `searchParams` (filters), so Next.js
 // already renders it dynamically. To get real caching later, move the filtering
@@ -46,7 +46,9 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
   if (!category) return {};
@@ -72,10 +74,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
       url,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: SITE_CONFIG.name }],
+      images: [
+        { url: ogImage, width: 1200, height: 630, alt: SITE_CONFIG.name },
+      ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
       images: [ogImage],
@@ -83,7 +87,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { slug } = await params;
   const filterParams = await searchParams;
 
@@ -98,7 +105,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const minPrice = parseNum(filterParams.minPrice);
   const maxPrice = parseNum(filterParams.maxPrice);
 
-  const hasFilters = minRating !== null || minPrice !== null || maxPrice !== null;
+  const hasFilters =
+    minRating !== null || minPrice !== null || maxPrice !== null;
 
   const posts = allPosts.filter((p) => {
     // Rating filter
@@ -109,7 +117,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       if (!p.price) return false;
 
       // Handles "$29.99", "29.99", "1,299.00" etc.
-      const numericPrice = parseFloat(p.price.replace(/[^0-9.]/g, ''));
+      const numericPrice = parseFloat(p.price.replace(/[^0-9.]/g, ""));
 
       if (Number.isNaN(numericPrice)) return false;
       if (minPrice !== null && numericPrice < minPrice) return false;
@@ -120,9 +128,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   });
 
   const breadcrumbItems = [
-    { name: 'Home', url: SITE_CONFIG.url },
-    { name: 'Reviews', url: `${SITE_CONFIG.url}/blog` },
-    { name: category.name, url: `${SITE_CONFIG.url}/category/${category.slug}` },
+    { name: "Home", url: SITE_CONFIG.url },
+    { name: "Reviews", url: `${SITE_CONFIG.url}/blog` },
+    {
+      name: category.name,
+      url: `${SITE_CONFIG.url}/category/${category.slug}`,
+    },
   ];
 
   return (
@@ -133,8 +144,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumbs
             items={[
-              { label: 'Home', href: '/' },
-              { label: 'Reviews', href: '/blog' },
+              { label: "Home", href: "/" },
+              { label: "Reviews", href: "/blog" },
               { label: category.name },
             ]}
           />
@@ -153,7 +164,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                 </p>
               )}
               <p className="text-sm text-muted-foreground mt-2">
-                {posts.length} {posts.length === 1 ? 'review' : 'reviews'}
+                {posts.length} {posts.length === 1 ? "review" : "reviews"}
                 {hasFilters && ` (of ${allPosts.length})`}
               </p>
             </div>

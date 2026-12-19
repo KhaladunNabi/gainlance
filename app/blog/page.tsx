@@ -1,29 +1,29 @@
-import type { Metadata } from 'next';
-import { BlogCard } from '@/components/site/BlogCard';
-import { Breadcrumbs } from '@/components/site/Breadcrumbs';
-import { Pagination } from '@/components/site/Pagination';
-import { WebsiteJsonLd } from '@/components/site/JsonLd';
-import { BlogFilters } from '@/components/site/BlogFilters';
-import { getPosts } from '@/lib/data';
-import { SITE_CONFIG } from '@/lib/site';
-import { SearchX } from 'lucide-react';
+import type { Metadata } from "next";
+import { BlogCard } from "@/components/site/BlogCard";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { Pagination } from "@/components/site/Pagination";
+import { WebsiteJsonLd } from "@/components/site/JsonLd";
+import { BlogFilters } from "@/components/site/BlogFilters";
+import { getPosts } from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/site";
+import { SearchX } from "lucide-react";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const POSTS_PER_PAGE = 12;
 
 export const metadata: Metadata = {
-  title: 'All Product Reviews',
+  title: "All Product Reviews",
   description:
-    'Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.',
+    "Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.",
   alternates: {
-    canonical: '/blog',
+    canonical: "/blog",
   },
   openGraph: {
     title: `All Product Reviews | ${SITE_CONFIG.name}`,
     description:
-      'Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.',
+      "Browse every GainLance review: monitors, chairs, standing desks, printers and desk accessories, compared on specs and real buyer feedback.",
     url: `${SITE_CONFIG.url}/blog`,
   },
 };
@@ -42,7 +42,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   const allPosts = await getPosts();
 
   const params = await searchParams;
-  const query = params.q?.trim() || '';
+  const query = params.q?.trim() || "";
   const minRating = params.minRating ? parseFloat(params.minRating) : null;
   const minPrice = params.minPrice ? parseFloat(params.minPrice) : null;
   const maxPrice = params.maxPrice ? parseFloat(params.maxPrice) : null;
@@ -59,7 +59,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         ...p.tags,
       ]
         .filter(Boolean)
-        .join(' ')
+        .join(" ")
         .toLowerCase();
 
       if (!haystack.includes(query.toLowerCase())) return false;
@@ -76,7 +76,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       if (!rawPrice) return false;
 
       // Handles "$29.99", "29.99", "1,299.00" etc.
-      const numericPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, ''));
+      const numericPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, ""));
 
       if (Number.isNaN(numericPrice)) return false;
       if (minPrice !== null && numericPrice < minPrice) return false;
@@ -87,8 +87,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   });
 
   // 2. Pagination
-  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
-  const requestedPage = parseInt(params.page ?? '1', 10);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredPosts.length / POSTS_PER_PAGE),
+  );
+  const requestedPage = parseInt(params.page ?? "1", 10);
   const currentPage = Number.isNaN(requestedPage)
     ? 1
     : Math.min(Math.max(requestedPage, 1), totalPages);
@@ -96,7 +99,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   // 3. Slice current page
   const posts = filteredPosts.slice(
     (currentPage - 1) * POSTS_PER_PAGE,
-    currentPage * POSTS_PER_PAGE
+    currentPage * POSTS_PER_PAGE,
   );
 
   return (
@@ -105,10 +108,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       <main className="flex-1">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumbs
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'All Reviews' },
-            ]}
+            items={[{ label: "Home", href: "/" }, { label: "All Reviews" }]}
           />
         </div>
 
@@ -122,8 +122,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                     Search Results
                   </h1>
                   <p className="text-muted-foreground text-lg max-w-2xl">
-                    {filteredPosts.length}{' '}
-                    {filteredPosts.length === 1 ? 'result' : 'results'} for{' '}
+                    {filteredPosts.length}{" "}
+                    {filteredPosts.length === 1 ? "result" : "results"} for{" "}
                     <span className="font-semibold text-foreground">
                       &ldquo;{query}&rdquo;
                     </span>
@@ -135,7 +135,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                     All Product Reviews
                   </h1>
                   <p className="text-muted-foreground text-lg max-w-2xl">
-                    Every product we&apos;ve tested, ranked, and reviewed.{' '}
+                    Every product we&apos;ve tested, ranked, and reviewed.{" "}
                     {filteredPosts.length} reviews and counting.
                   </p>
                 </>

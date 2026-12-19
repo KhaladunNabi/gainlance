@@ -1,26 +1,30 @@
 //layout.tsx
-import './globals.css';
-import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
-import { SITE_CONFIG } from '@/lib/site';
-import { getCategories, getPosts, getPostCountByCategory } from '@/lib/data';
-import { Header } from '@/components/site/Header';
-import { Footer } from '@/components/site/Footer';
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { SITE_CONFIG } from "@/lib/site";
+import { getCategories, getPosts, getPostCountByCategory } from "@/lib/data";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
 
 // all pages are dynamic because of the search functionality, but we can still cache the layout for performance
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
   ],
 };
 
@@ -38,20 +42,20 @@ export const metadata: Metadata = {
     icon: SITE_CONFIG.icon,
     apple: SITE_CONFIG.icon,
   },
-  keywords: ['home office tech', 'office tech reviews'],
+  keywords: ["home office tech", "office tech reviews"],
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   openGraph: {
-    type: 'website',
-    locale: 'en_US',
+    type: "website",
+    locale: "en_US",
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.name,
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,
     images: [
       {
-        url: '/og-image.png',
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: SITE_CONFIG.name,
@@ -59,11 +63,11 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: "summary_large_image",
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,
     creator: SITE_CONFIG.twitter,
-    images: ['/og-image.png'],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -71,12 +75,12 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
-  category: 'technology',
+  category: "technology",
 };
 
 export default async function RootLayout({
